@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 import sqlite3
 import hashlib
+import os
 from functools import wraps
 
 app = Flask(__name__)
@@ -10,8 +11,10 @@ app.secret_key = "cle_secrete_eco_swipe"
 # BASE DE DONNÉES
 # ─────────────────────────────────────────────
 
+DB_PATH = os.path.join(os.path.dirname(__file__), "eco.db")
+
 def get_db():
-    db = sqlite3.connect("eco.db")
+    db = sqlite3.connect(DB_PATH)
     db.row_factory = sqlite3.Row
     return db
 
@@ -45,20 +48,23 @@ def init_db():
         count = db.execute("SELECT COUNT(*) AS c FROM cartes").fetchone()["c"]
         if count == 0:
             cartes_data = [
-                ("foret.jpg",     "🌳 Planter un arbre",         "Plantez localement pour aider la planète."),
-                ("recyclage.jpg", "♻️ Recycler évite la pollution","Trier ses déchets protège les océans."),
-                ("velo.jpg",      "🚲 Aller en vélo",             "Le vélo remplace la voiture sur les petits trajets."),
-                ("eau_pluie.jpg", "💧 Récupérer l'eau de pluie",  "Cela économise l'eau potable."),
-                ("plastique.jpg", "🚫 Éviter le plastique",       "Le plastique pollue pendant très longtemps."),
-                ("viande.jpg",    "🍖 Réduire la viande",         "Cela diminue l'impact carbone."),
-                ("avion.jpg",     "✈️ Éviter l'avion",            "Le train est souvent meilleur pour la planète."),
-                ("gaspillage.jpg","🗑️ Zéro gaspillage",          "Le gaspillage alimentaire est un gros problème."),
+                ("foret.jpg",     "Planter un arbre",            "Plantez localement pour aider la planete."),
+                ("recyclage.jpg", "Recycler evite la pollution",  "Trier ses dechets protege les oceans."),
+                ("velo.jpg",      "Aller en velo",                "Le velo remplace la voiture sur les petits trajets."),
+                ("eau_pluie.jpg", "Recuperer l'eau de pluie",     "Cela economise l'eau potable."),
+                ("plastique.jpg", "Eviter le plastique",          "Le plastique pollue pendant tres longtemps."),
+                ("viande.jpg",    "Reduire la viande",            "Cela diminue l'impact carbone."),
+                ("avion.jpg",     "Eviter l'avion",               "Le train est souvent meilleur pour la planete."),
+                ("gaspillage.jpg","Zero gaspillage",              "Le gaspillage alimentaire est un gros probleme."),
             ]
             db.executemany(
                 "INSERT INTO cartes (image, titre, description) VALUES (?, ?, ?)",
                 cartes_data
             )
         db.commit()
+
+# IMPORTANT : appelé au démarrage, même par Gunicorn sur Render
+init_db()
 
 # ─────────────────────────────────────────────
 # HELPERS
@@ -93,7 +99,7 @@ def register():
         with get_db() as db:
             existing = db.execute("SELECT id FROM utilisateurs WHERE email = ?", (email,)).fetchone()
             if existing:
-                flash('Email déjà utilisé.', 'error')
+                flash('Email deja utilise.', 'error')
                 return redirect(url_for('register'))
             db.execute(
                 "INSERT INTO utilisateurs (nom, email, mdp_hash) VALUES (?, ?, ?)",
@@ -103,7 +109,7 @@ def register():
             user = db.execute("SELECT id FROM utilisateurs WHERE email = ?", (email,)).fetchone()
             session['user_id'] = user['id']
             session['email']   = email
-        flash('Compte créé ! Bienvenue 🌿', 'success')
+        flash('Compte cree ! Bienvenue', 'success')
         return redirect(url_for('eco_swipe'))
     return render_template('register.html')
 
@@ -117,7 +123,7 @@ def login():
         if user and user['mdp_hash'] == hash_mdp(mdp):
             session['user_id'] = user['id']
             session['email']   = email
-            flash('Connexion réussie !', 'success')
+            flash('Connexion reussie !', 'success')
             return redirect(url_for('eco_swipe'))
         flash('Email ou mot de passe incorrect.', 'error')
     return render_template('login.html')
@@ -125,7 +131,7 @@ def login():
 @app.route('/logout')
 def logout():
     session.clear()
-    flash('Déconnexion.', 'info')
+    flash('Deconnexion.', 'info')
     return redirect(url_for('index'))
 
 # ─────────────────────────────────────────────
@@ -149,7 +155,7 @@ def edit():
         with get_db() as db:
             db.execute("UPDATE utilisateurs SET bio = ? WHERE id = ?", (bio, session['user_id']))
             db.commit()
-        flash('Profil mis à jour !', 'success')
+        flash('Profil mis a jour !', 'success')
         return redirect(url_for('profile'))
     return render_template('edit_profile.html', user=user)
 
@@ -161,7 +167,7 @@ def delete():
         db.execute("DELETE FROM likes WHERE user_id = ?", (session['user_id'],))
         db.commit()
     session.clear()
-    flash('Compte supprimé.', 'info')
+    flash('Compte supprime.', 'info')
     return redirect(url_for('index'))
 
 # ─────────────────────────────────────────────
@@ -196,7 +202,6 @@ def like(carte_id):
 @app.route('/dislike/<int:carte_id>')
 @login_required
 def dislike(carte_id):
-    # On marque comme "vu" pour ne pas la revoir
     with get_db() as db:
         db.execute(
             "INSERT OR IGNORE INTO likes (user_id, carte_id) VALUES (?, ?)",
@@ -218,9 +223,8 @@ def mes_aimes():
     return render_template('mes_aimes.html', aimes=aimes)
 
 # ─────────────────────────────────────────────
-# LANCEMENT
+# LANCEMENT LOCAL
 # ─────────────────────────────────────────────
 
 if __name__ == '__main__':
-    init_db()
     app.run(debug=True)
