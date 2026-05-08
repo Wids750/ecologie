@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+{% extends "base.html" %}
+{% block content %}
+<h2 class="text-success mb-4">♥ Mes actions aimées</h2>
+
+{% if aimes %}
+<div class="row">
+    {% for aime in aimes %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <img src="{{ url_for('static', filename='images/' + aime.image) }}"
+                 class="card-img-top"
+                 alt="{{ aime.titre }}"
+                 style="height: 180px; object-fit: cover;"
+                 onerror="this.src='https://via.placeholder.com/400x180?text=Image+manquante'">
+            <div class="card-body">
+                <h5 class="card-title">{{ aime.titre }}</h5>
+                <p class="card-text text-muted">{{ aime.description }}</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    Tu n'as encore aimé aucune action. <a href="{{ url_for('eco_swipe') }}">Va sur Eco Swipe !</a>
+</div>
+{% endif %}
+{% endblock %}

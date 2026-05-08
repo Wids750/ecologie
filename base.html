@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>EcoSocial 🌿</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand navbar-dark bg-success px-4 mb-4">
+    <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">🌿 EcoSocial</a>
+    <div class="ms-auto d-flex gap-2">
+        {% if session.user_id %}
+            <a class="btn btn-outline-light btn-sm" href="{{ url_for('eco_swipe') }}">Eco Swipe</a>
+            <a class="btn btn-outline-light btn-sm" href="{{ url_for('mes_aimes') }}">Mes aimés</a>
+            <a class="btn btn-outline-light btn-sm" href="{{ url_for('profile') }}">Profil</a>
+            <a class="btn btn-outline-light btn-sm" href="{{ url_for('logout') }}">Déconnexion</a>
+        {% else %}
+            <a class="btn btn-outline-light btn-sm" href="{{ url_for('login') }}">Connexion</a>
+            <a class="btn btn-light btn-sm text-success fw-bold" href="{{ url_for('register') }}">Inscription</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'success' if category == 'success' else 'warning' if category == 'info' else 'danger' }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

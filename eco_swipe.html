@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+{% extends "base.html" %}
+{% block content %}
+<div class="text-center mt-4">
+    <h2 class="text-success mb-4">🌿 Eco Swipe</h2>
+
+    {% if carte %}
+    <div class="card mx-auto shadow" style="max-width: 420px;">
+        <img src="{{ url_for('static', filename='images/' + carte.image) }}"
+             class="card-img-top"
+             alt="{{ carte.titre }}"
+             style="height: 260px; object-fit: cover;"
+             onerror="this.src='https://via.placeholder.com/420x260?text=Image+manquante'">
+        <div class="card-body">
+            <h4 class="card-title">{{ carte.titre }}</h4>
+            <p class="card-text text-muted">{{ carte.description }}</p>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex justify-content-center gap-4">
+        <a href="{{ url_for('dislike', carte_id=carte.id) }}"
+           class="btn btn-outline-danger btn-lg px-5 rounded-pill">
+            ✗ Pas pour moi
+        </a>
+        <a href="{{ url_for('like', carte_id=carte.id) }}"
+           class="btn btn-success btn-lg px-5 rounded-pill">
+            ♥ J'aime !
+        </a>
+    </div>
+
+    {% else %}
+    <div class="card mx-auto shadow mt-4" style="max-width: 420px;">
+        <div class="card-body py-5">
+            <h4>🎉 Tu as tout vu !</h4>
+            <p class="text-muted">Tu as swipé toutes les cartes éco.</p>
+            <a href="{{ url_for('mes_aimes') }}" class="btn btn-success">Voir mes aimés</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

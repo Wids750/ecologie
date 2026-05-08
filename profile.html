@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h2 class="text-success">👤 {{ user.nom }}</h2>
+                <p><strong>Email :</strong> {{ user.email }}</p>
+                <p><strong>Bio :</strong> {{ user.bio or 'Non définie' }}</p>
+                <div class="d-flex gap-2 flex-wrap mt-3">
+                    <a href="{{ url_for('eco_swipe') }}" class="btn btn-success">🌿 Eco Swipe</a>
+                    <a href="{{ url_for('mes_aimes') }}" class="btn btn-outline-success">♥ Mes aimés</a>
+                    <a href="{{ url_for('edit') }}" class="btn btn-outline-warning">✏️ Modifier</a>
+                    <a href="{{ url_for('delete') }}" class="btn btn-outline-danger"
+                       onclick="return confirm('Supprimer ton compte définitivement ?')">🗑️ Supprimer</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

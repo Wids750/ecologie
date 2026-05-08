@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h2 class="text-success">👤 {{ user.nom }}</h2>
+                <p><strong>Bio :</strong> {{ user.bio or 'Non définie' }}</p>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary mt-2">Retour</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
